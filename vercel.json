@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    {
+      "source": "/headline-a",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/headline-b",
+      "destination": "/headline-b.html"
+    }
+  ],
+  "buildCommand": "node scripts/build-ignite-vsl.cjs",
+  "outputDirectory": "."
+}
