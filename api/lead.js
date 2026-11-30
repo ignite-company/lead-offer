@@ -1,10 +1,9 @@
 'use strict';
 const { createHash, randomUUID } = require('node:crypto');
 
-const funnelVersion = 'lead_offer_v1';
+const funnelVersion = 'lead_offer_v2';
 const labels = {
-  project_type: { kitchens_baths:'Kitchens & Baths', full_home_remodels:'Full Home Remodels', roofing:'Roofing', masonry_hardscaping:'Masonry', landscaping:'Landscaping', other_service:'Other' },
-  average_job_size: { under_5k:'Under $5k', '5k_15k':'$5k–$15k', '15k_50k':'$15k–$50k', '50k_plus':'$50k+' },
+  monthly_bathroom_remodels: { '0_1':'0–1', '2_4':'2–4', '5_8':'5–8', '8_plus':'8+' },
   monthly_revenue: { under_15k:'Under $15k', '15k_30k':'$15k–$30k', '30k_75k':'$30k–$75k', '75k_plus':'$75k+' },
   capacity: { yes:'Yes, ready now', maybe:'Maybe, need details', not_now:'Not right now' }
 };
@@ -48,7 +47,7 @@ module.exports = async function handler(req,res) {
   const payload={
     name:data.name.trim().replace(/\s+/g,' '),business_name:data.business_name.trim(),
     email:data.email.trim().toLowerCase(),phone:'+1'+phone,
-    project_type:data.project_type,service_area:data.service_area.trim(),average_job_size:data.average_job_size,
+    monthly_bathroom_remodels:data.monthly_bathroom_remodels,service_area:data.service_area.trim(),
     monthly_revenue:data.monthly_revenue,capacity:data.capacity,consent:true,
     utm_source:text(data.utm_source,100)||null,utm_medium:text(data.utm_medium,100)||null,utm_campaign:text(data.utm_campaign,100)||null
   };
@@ -78,7 +77,7 @@ module.exports = async function handler(req,res) {
       try {
         const sent=await fetch(webhook,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),body:JSON.stringify({
           ...payload,...answers,first_name,last_name:last.join(' '),company_name:payload.business_name,
-          service_type_text:answers.project_type_text,event_type:isEdit?'application_updated':'application_submitted',
+          service_type_text:'Bathroom Remodeling',event_type:isEdit?'application_updated':'application_submitted',
           submission_id:id,source:'Ignite Lead Offer Funnel',funnel_version:funnelVersion,fbclid:text(data.fbclid,500)||null
         })});
         if(!sent.ok) console.error('Lead offer webhook returned status:',sent.status);
